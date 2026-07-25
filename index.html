@@ -1,0 +1,2163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="恩恩工作台">
+<title>恩恩个人工作台</title>
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23ec4899'/%3E%3Ctext x='90' y='125' font-size='100' font-weight='bold' fill='white' text-anchor='middle' font-family='sans-serif'%3E恩%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0f172a;
+  --sidebar:#1e293b;
+  --card:#1e293b;
+  --card-2:#273449;
+  --border:#334155;
+  --text:#e2e8f0;
+  --text-dim:#94a3b8;
+  --pink:#ec4899;
+  --purple:#a855f7;
+  --grad:linear-gradient(135deg,#ec4899 0%,#a855f7 100%);
+  --red:#f87171;
+  --green:#4ade80;
+  --blue:#60a5fa;
+  --yellow:#fbbf24;
+  --cyan:#22d3ee;
+  --orange:#fb923c;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  font-size:14px;
+  line-height:1.5;
+  overflow:hidden;
+}
+.app-layout{display:flex;height:100vh;width:100%}
+
+/* 侧边栏 */
+.sidebar{
+  width:240px;
+  background:var(--sidebar);
+  border-right:1px solid var(--border);
+  display:flex;
+  flex-direction:column;
+  flex-shrink:0;
+  height:100vh;
+  overflow-y:auto;
+  z-index:100;
+  transition:transform .25s ease;
+}
+.sidebar::-webkit-scrollbar{width:4px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.brand{
+  padding:20px 16px 12px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  border-bottom:1px solid var(--border);
+}
+.brand-logo{
+  width:38px;height:38px;border-radius:10px;
+  background:var(--grad);
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;font-weight:bold;color:#fff;
+  flex-shrink:0;
+}
+.brand-text{font-size:15px;font-weight:600;line-height:1.2}
+.brand-text small{display:block;font-size:11px;color:var(--text-dim);font-weight:400;margin-top:2px}
+.nav-list{padding:10px 8px;flex:1}
+.nav-section-title{
+  font-size:10px;color:var(--text-dim);
+  padding:12px 12px 6px;
+  text-transform:uppercase;
+  letter-spacing:1px;
+}
+.nav-item{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:11px 14px;
+  border-radius:10px;
+  cursor:pointer;
+  color:var(--text-dim);
+  font-size:14px;
+  margin-bottom:2px;
+  transition:all .15s;
+  position:relative;
+  user-select:none;
+}
+.nav-item:hover{background:var(--card-2);color:var(--text)}
+.nav-item.active{
+  background:var(--grad);
+  color:#fff;
+  font-weight:500;
+}
+.nav-item.active .dot{box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+.nav-icon{font-size:17px;width:22px;text-align:center;flex-shrink:0}
+.dot{
+  width:8px;height:8px;border-radius:50%;
+  flex-shrink:0;
+  background:var(--text-dim);
+}
+.nav-item.active .dot{background:#fff}
+
+/* 主内容区 */
+.main-content{
+  flex:1;
+  overflow-y:auto;
+  padding:16px;
+  position:relative;
+  height:100vh;
+}
+.main-content::-webkit-scrollbar{width:6px}
+.main-content::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* 顶部栏 */
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:18px;
+  gap:12px;
+}
+.topbar-left{display:flex;align-items:center;gap:10px;min-width:0}
+.hamburger{
+  display:none;
+  width:38px;height:38px;
+  border-radius:10px;
+  background:var(--card);
+  border:1px solid var(--border);
+  color:var(--text);
+  font-size:18px;
+  cursor:pointer;
+  align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.page-title{font-size:20px;font-weight:600}
+.page-sub{font-size:12px;color:var(--text-dim);margin-top:2px}
+.ask-ai-btn{
+  background:var(--grad);
+  color:#fff;
+  border:none;
+  padding:8px 14px;
+  border-radius:20px;
+  font-size:13px;
+  cursor:pointer;
+  display:flex;align-items:center;gap:6px;
+  flex-shrink:0;
+  font-weight:500;
+}
+.ask-ai-btn:active{transform:scale(.96)}
+
+/* 页面 */
+.page{display:none;animation:fade .25s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* 卡片 */
+.card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:16px;
+  margin-bottom:14px;
+}
+.card-title{
+  font-size:14px;font-weight:600;
+  margin-bottom:12px;
+  display:flex;align-items:center;gap:8px;
+}
+.card-title .emoji{font-size:16px}
+
+/* 统计卡片 */
+.stat-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+  gap:12px;
+  margin-bottom:14px;
+}
+.stat-card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:14px;
+  position:relative;
+  overflow:hidden;
+}
+.stat-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:var(--grad);
+}
+.stat-label{font-size:12px;color:var(--text-dim);margin-bottom:6px}
+.stat-value{font-size:22px;font-weight:700}
+.stat-value .unit{font-size:13px;font-weight:400;color:var(--text-dim);margin-left:2px}
+.stat-sub{font-size:11px;color:var(--text-dim);margin-top:4px}
+
+/* 欢迎区 */
+.welcome{
+  background:linear-gradient(135deg,rgba(236,72,153,.15),rgba(168,85,247,.15));
+  border:1 solid var(--border);
+  border-radius:14px;
+  padding:18px;
+  margin-bottom:14px;
+  position:relative;
+  overflow:hidden;
+}
+.welcome h2{font-size:18px;margin-bottom:4px}
+.welcome p{font-size:13px;color:var(--text-dim)}
+.welcome .clock{
+  position:absolute;top:14px;right:16px;
+  font-size:13px;color:var(--text-dim);
+  font-variant-numeric:tabular-nums;
+}
+
+/* 快捷入口 */
+.quick-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(100px,1fr));
+  gap:10px;
+}
+.quick-btn{
+  background:var(--card-2);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:14px 8px;
+  text-align:center;
+  cursor:pointer;
+  transition:all .15s;
+}
+.quick-btn:active{transform:scale(.95)}
+.quick-btn .qicon{font-size:24px;display:block;margin-bottom:6px}
+.quick-btn .qtext{font-size:12px;color:var(--text-dim)}
+
+/* 打卡项 */
+.check-item{
+  display:flex;align-items:center;gap:12px;
+  padding:14px;
+  background:var(--card-2);
+  border-radius:12px;
+  margin-bottom:8px;
+  cursor:pointer;
+  border:1px solid var(--border);
+  transition:all .15s;
+}
+.check-item:active{transform:scale(.99)}
+.check-item.done{border-color:var(--green);background:rgba(74,222,128,.08)}
+.check-circle{
+  width:26px;height:26px;
+  border-radius:50%;
+  border:2px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+  font-size:14px;
+  color:transparent;
+  transition:all .15s;
+}
+.check-item.done .check-circle{
+  background:var(--green);
+  border-color:var(--green);
+  color:#fff;
+}
+.check-info{flex:1;min-width:0}
+.check-name{font-size:14px;font-weight:500}
+.check-desc{font-size:11px;color:var(--text-dim);margin-top:2px}
+
+/* 柱状图 */
+.bar-chart{
+  display:flex;
+  align-items:flex-end;
+  gap:8px;
+  height:120px;
+  padding:8px 0;
+}
+.bar-col{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+  height:100%;
+  justify-content:flex-end;
+}
+.bar{
+  width:100%;
+  max-width:32px;
+  background:var(--grad);
+  border-radius:6px 6px 0 0;
+  min-height:4px;
+  transition:height .3s;
+  position:relative;
+}
+.bar.empty{background:var(--card-2)}
+.bar-label{font-size:11px;color:var(--text-dim)}
+.bar-val{font-size:10px;color:var(--text-dim)}
+
+/* 按钮 */
+.btn{
+  background:var(--card-2);
+  border:1px solid var(--border);
+  color:var(--text);
+  padding:10px 16px;
+  border-radius:10px;
+  font-size:14px;
+  cursor:pointer;
+  transition:all .15s;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--grad);border:none;color:#fff;font-weight:500}
+.btn-danger{background:rgba(248,113,113,.15);border-color:var(--red);color:var(--red)}
+.btn-block{display:flex;width:100%;justify-content:center}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:8px}
+
+/* 表单 */
+.form-group{margin-bottom:12px}
+.form-label{display:block;font-size:12px;color:var(--text-dim);margin-bottom:6px}
+.form-input,.form-select,.form-textarea{
+  width:100%;
+  background:var(--card-2);
+  border:1px solid var(--border);
+  color:var(--text);
+  padding:11px 12px;
+  border-radius:10px;
+  font-size:14px;
+  font-family:inherit;
+  outline:none;
+}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--pink)}
+.form-textarea{resize:vertical;min-height:70px}
+.type-switch{display:flex;gap:6px;background:var(--card-2);border-radius:10px;padding:4px}
+.type-switch button{
+  flex:1;padding:8px;border:none;background:transparent;
+  color:var(--text-dim);border-radius:8px;cursor:pointer;font-size:13px;
+}
+.type-switch button.active.expense{background:rgba(248,113,113,.2);color:var(--red)}
+.type-switch button.active.income{background:rgba(74,222,128,.2);color:var(--green)}
+
+.amount-display{
+  text-align:center;
+  padding:14px;
+  background:var(--card-2);
+  border-radius:12px;
+  margin-bottom:12px;
+}
+.amount-display .yen{font-size:16px;color:var(--text-dim);vertical-align:top}
+.amount-display .amt{font-size:34px;font-weight:700;margin-left:4px}
+
+.cat-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:6px;
+}
+.cat-btn{
+  padding:10px 4px;
+  background:var(--card-2);
+  border:1px solid var(--border);
+  border-radius:10px;
+  cursor:pointer;
+  text-align:center;
+  font-size:11px;
+  color:var(--text-dim);
+}
+.cat-btn .cat-icon{font-size:18px;display:block;margin-bottom:4px}
+.cat-btn.active{border-color:var(--pink);background:rgba(236,72,153,.15);color:var(--text)}
+
+/* 流水列表 */
+.record-item{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:12px;
+  background:var(--card-2);
+  border-radius:12px;
+  margin-bottom:8px;
+  border:1px solid var(--border);
+  position:relative;
+  overflow:hidden;
+}
+.record-icon{
+  width:36px;height:36px;border-radius:10px;
+  background:var(--card);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;flex-shrink:0;
+}
+.record-info{flex:1;min-width:0}
+.record-cat{font-size:13px;font-weight:500}
+.record-note{font-size:11px;color:var(--text-dim);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.record-date{font-size:10px;color:var(--text-dim)}
+.record-amount{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.record-amount.expense{color:var(--red)}
+.record-amount.income{color:var(--green)}
+.record-actions{display:flex;gap:4px;flex-shrink:0}
+.record-actions button{
+  width:28px;height:28px;border-radius:8px;
+  background:var(--card);border:1px solid var(--border);
+  color:var(--text-dim);cursor:pointer;font-size:12px;
+}
+.record-actions .del-btn:active{background:rgba(248,113,113,.2);color:var(--red)}
+
+.month-nav{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.month-nav .m-title{font-size:15px;font-weight:600}
+
+/* 折叠板块 */
+.collapse-section{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:12px;
+  margin-bottom:10px;
+  overflow:hidden;
+}
+.collapse-header{
+  padding:14px 16px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  cursor:pointer;
+  font-weight:500;
+  font-size:14px;
+  gap:10px;
+}
+.collapse-header .ch-icon{font-size:16px}
+.collapse-header .arrow{
+  transition:transform .2s;
+  color:var(--text-dim);
+  font-size:12px;
+}
+.collapse-section.open .arrow{transform:rotate(180deg)}
+.collapse-body{
+  max-height:0;
+  overflow:hidden;
+  transition:max-height .3s ease;
+  padding:0 16px;
+}
+.collapse-section.open .collapse-body{max-height:3000px;padding:0 16px 14px}
+.collapse-body-inner{padding-top:4px}
+
+/* 表格 */
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th,.tbl td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--border)}
+.tbl th{color:var(--text-dim);font-weight:500;font-size:11px}
+.tbl td code{
+  background:var(--card-2);padding:2px 6px;border-radius:4px;
+  font-family:Menlo,Monaco,monospace;font-size:11px;color:var(--cyan);
+}
+
+/* 灵感库选题 */
+.topic-item{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:12px;
+  margin-bottom:10px;
+  overflow:hidden;
+}
+.topic-head{
+  padding:12px 14px;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.topic-head .t-num{
+  width:24px;height:24px;border-radius:6px;
+  background:var(--grad);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:600;flex-shrink:0;
+}
+.topic-head .t-title{flex:1;font-size:14px;font-weight:500}
+.topic-body{padding:0 14px;max-height:0;overflow:hidden;transition:all .25s}
+.topic-item.open .topic-body{max-height:1200px;padding:0 14px 14px}
+.topic-block{margin-bottom:10px}
+.topic-block h5{font-size:12px;color:var(--pink);margin-bottom:4px;font-weight:600}
+.topic-block p{font-size:13px;color:var(--text);line-height:1.6}
+
+/* 标签 */
+.tag-grid{display:flex;flex-wrap:wrap;gap:8px}
+.tag{
+  padding:6px 12px;
+  border-radius:20px;
+  font-size:12px;
+  cursor:pointer;
+  font-weight:500;
+}
+.tag.pink{background:rgba(236,72,153,.15);color:#f9a8d4}
+.tag.purple{background:rgba(168,85,247,.15);color:#c4b5fd}
+.tag.blue{background:rgba(96,165,250,.15);color:#93c5fd}
+.tag.green{background:rgba(74,222,128,.15);color:#86efac}
+.tag.yellow{background:rgba(251,191,36,.15);color:#fcd34d}
+.tag.cyan{background:rgba(34,211,238,.15);color:#67e8f9}
+.tag.orange{background:rgba(251,146,60,.15);color:#fdba74}
+
+/* 标题生成器 */
+.title-list{display:flex;flex-direction:column;gap:6px}
+.title-item{
+  padding:10px 12px;
+  background:var(--card-2);
+  border-radius:10px;
+  border:1px solid var(--border);
+  font-size:13px;
+  cursor:pointer;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+}
+.title-item:active{background:var(--card)}
+.title-item .copy-tip{font-size:10px;color:var(--text-dim)}
+
+/* 笔记 */
+.note-item{
+  background:var(--card-2);
+  border-radius:10px;
+  padding:10px 12px;
+  margin-bottom:8px;
+  border:1px solid var(--border);
+  position:relative;
+}
+.note-item .note-text{font-size:13px;white-space:pre-wrap;word-break:break-all}
+.note-item .note-meta{font-size:10px;color:var(--text-dim);margin-top:6px;display:flex;justify-content:space-between}
+.note-item .note-del{
+  background:none;border:none;color:var(--red);cursor:pointer;font-size:11px;
+}
+
+/* 资讯 */
+.news-item{
+  display:block;
+  padding:12px;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:12px;
+  margin-bottom:8px;
+  text-decoration:none;
+  color:inherit;
+  cursor:pointer;
+}
+.news-item:active{background:var(--card-2)}
+.news-cat{
+  display:inline-block;
+  padding:2px 8px;border-radius:4px;
+  font-size:10px;margin-bottom:6px;
+}
+.news-title{font-size:14px;font-weight:500;line-height:1.4}
+.news-desc{font-size:12px;color:var(--text-dim);margin-top:4px;line-height:1.5}
+
+/* AI弹窗 */
+.ai-modal{
+  position:fixed;
+  bottom:0;left:0;right:0;
+  background:var(--sidebar);
+  border-top:1px solid var(--border);
+  border-radius:18px 18px 0 0;
+  z-index:1000;
+  max-height:75vh;
+  display:flex;
+  flex-direction:column;
+  transform:translateY(100%);
+  transition:transform .25s ease;
+}
+.ai-modal.show{transform:translateY(0)}
+.ai-modal-head{
+  padding:14px 16px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--border);
+}
+.ai-modal-head .ai-title{display:flex;align-items:center;gap:8px;font-weight:600}
+.ai-modal-close{
+  background:none;border:none;color:var(--text-dim);font-size:20px;cursor:pointer;
+  width:30px;height:30px;border-radius:8px;
+}
+.ai-msgs{
+  flex:1;
+  overflow-y:auto;
+  padding:14px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.ai-msg{
+  max-width:85%;
+  padding:10px 12px;
+  border-radius:12px;
+  font-size:13px;
+  line-height:1.5;
+  white-space:pre-wrap;
+  word-break:break-word;
+}
+.ai-msg.user{
+  background:var(--grad);
+  color:#fff;
+  align-self:flex-end;
+  border-bottom-right-radius:4px;
+}
+.ai-msg.bot{
+  background:var(--card-2);
+  align-self:flex-start;
+  border-bottom-left-radius:4px;
+}
+.ai-msg.thinking{
+  color:var(--text-dim);
+  font-style:italic;
+}
+.ai-quick{
+  display:flex;gap:6px;padding:0 14px 8px;flex-wrap:wrap;
+}
+.ai-quick button{
+  padding:6px 10px;
+  background:var(--card-2);
+  border:1px solid var(--border);
+  border-radius:14px;
+  font-size:11px;color:var(--text-dim);cursor:pointer;
+}
+.ai-input-bar{
+  padding:10px 14px 14px;
+  display:flex;gap:8px;
+  border-top:1px solid var(--border);
+}
+.ai-input-bar input{
+  flex:1;
+  background:var(--card-2);
+  border:1px solid var(--border);
+  color:var(--text);
+  padding:10px 12px;border-radius:22px;font-size:13px;outline:none;
+}
+.ai-input-bar input:focus{border-color:var(--pink)}
+.ai-send{
+  width:40px;height:40px;border-radius:50%;
+  background:var(--grad);border:none;color:#fff;
+  cursor:pointer;font-size:16px;flex-shrink:0;
+}
+
+.ai-overlay{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,.5);
+  z-index:999;
+  opacity:0;pointer-events:none;
+  transition:opacity .25s;
+}
+.ai-overlay.show{opacity:1;pointer-events:auto}
+
+/* 待办 */
+.todo-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;background:var(--card-2);
+  border-radius:10px;margin-bottom:6px;border:1px solid var(--border);
+}
+.todo-item.done .todo-text{text-decoration:line-through;color:var(--text-dim)}
+.todo-check{
+  width:22px;height:22px;border-radius:6px;
+  border:2px solid var(--border);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;color:transparent;flex-shrink:0;
+}
+.todo-item.done .todo-check{background:var(--green);border-color:var(--green);color:#fff}
+.todo-text{flex:1;font-size:13px}
+.todo-del{background:none;border:none;color:var(--red);cursor:pointer;font-size:16px;padding:4px}
+
+/* 聊天页面 */
+.chat-page{display:flex;flex-direction:column;height:calc(100vh - 90px)}
+.chat-msgs{
+  flex:1;overflow-y:auto;padding:6px 0;
+  display:flex;flex-direction:column;gap:10px;
+}
+
+/* 进度条 */
+.progress-bar{
+  height:8px;background:var(--card-2);border-radius:4px;overflow:hidden;margin-top:6px;
+}
+.progress-fill{
+  height:100%;background:var(--grad);border-radius:4px;transition:width .3s;
+}
+
+/* Toast */
+.toast{
+  position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-100px);
+  background:var(--card);border:1px solid var(--border);
+  padding:10px 18px;border-radius:22px;font-size:13px;
+  z-index:2000;transition:transform .25s;
+  box-shadow:0 4px 20px rgba(0,0,0,.3);
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+.empty{text-align:center;padding:30px 16px;color:var(--text-dim);font-size:13px}
+
+.link-btn{
+  display:flex;align-items:center;gap:12px;
+  padding:16px;background:var(--card-2);border-radius:12px;
+  text-decoration:none;color:var(--text);border:1px solid var(--border);
+  margin-bottom:8px;
+}
+.link-btn .lb-icon{font-size:28px}
+.link-btn .lb-text{flex:1}
+.link-btn .lb-title{font-size:14px;font-weight:600}
+.link-btn .lb-desc{font-size:11px;color:var(--text-dim);margin-top:2px}
+
+/* 移动端 */
+.hamburger{display:none}
+.overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.5);
+  z-index:99;opacity:0;pointer-events:none;transition:opacity .25s;
+}
+.overlay.show{opacity:1;pointer-events:auto}
+
+@media(max-width:768px){
+  .hamburger{display:flex}
+  .sidebar{
+    position:fixed;left:0;top:0;
+    transform:translateX(-100%);
+    box-shadow:4px 0 20px rgba(0,0,0,.3);
+  }
+  .sidebar.show{transform:translateX(0)}
+  .main-content{padding:12px}
+  .page-title{font-size:18px}
+  .cat-grid{grid-template-columns:repeat(4,1fr)}
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+  .ask-ai-btn span{display:none}
+  .ask-ai-btn{padding:8px 10px}
+  .quick-grid{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:380px){
+  .cat-grid{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+
+<div class="app-layout">
+  <!-- 侧边栏 -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-logo">恩</div>
+      <div class="brand-text">恩恩工作台<small>个人效率PWA</small></div>
+    </div>
+    <nav class="nav-list" id="navList">
+      <div class="nav-section-title">主要</div>
+      <div class="nav-item active" onclick="switchPage('home',this)">
+        <span class="nav-icon">🏠</span><span class="dot" style="background:#60a5fa"></span><span>首页概览</span>
+      </div>
+      <div class="nav-item" onclick="switchPage('checkin',this)">
+        <span class="nav-icon">✅</span><span class="dot" style="background:#4ade80"></span><span>每日打卡</span>
+      </div>
+      <div class="nav-item" onclick="switchPage('account',this)">
+        <span class="nav-icon">💰</span><span class="dot" style="background:#fbbf24"></span><span>记账流水账</span>
+      </div>
+      <div class="nav-section-title">学习</div>
+      <div class="nav-item" onclick="switchPage('read',this)">
+        <span class="nav-icon">📖</span><span class="dot" style="background:#a855f7"></span><span>阅读计划</span>
+      </div>
+      <div class="nav-item" onclick="switchPage('computer',this)">
+        <span class="nav-icon">💻</span><span class="dot" style="background:#22d3ee"></span><span>计算机二级</span>
+      </div>
+      <div class="nav-item" onclick="switchPage('tax',this)">
+        <span class="nav-icon">🧾</span><span class="dot" style="background:#fb923c"></span><span>税务知识</span>
+      </div>
+      <div class="nav-section-title">创作 & 生活</div>
+      <div class="nav-item" onclick="switchPage('inspire',this)">
+        <span class="nav-icon">✨</span><span class="dot" style="background:#ec4899"></span><span>灵感创作</span>
+      </div>
+      <div class="nav-item" onclick="switchPage('fitness',this)">
+        <span class="nav-icon">💪</span><span class="dot" style="background:#f87171"></span><span>健身记录</span>
+      </div>
+      <div class="nav-item" onclick="switchPage('news',this)">
+        <span class="nav-icon">📰</span><span class="dot" style="background:#94a3b8"></span><span>财税资讯</span>
+      </div>
+      <div class="nav-section-title">助手</div>
+      <div class="nav-item" onclick="switchPage('ai',this)">
+        <span class="nav-icon">🤖</span><span class="dot" style="background:#c4b5fd"></span><span>AI助手</span>
+      </div>
+      <div class="nav-item" onclick="switchPage('settings',this)">
+        <span class="nav-icon">⚙️</span><span class="dot" style="background:#94a3b8"></span><span>设置</span>
+      </div>
+    </nav>
+  </aside>
+  <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+  <!-- 主内容 -->
+  <main class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" onclick="toggleSidebar()">☰</button>
+        <div>
+          <div class="page-title" id="pageTitle">首页概览</div>
+          <div class="page-sub" id="pageSub">欢迎使用恩恩工作台</div>
+        </div>
+      </div>
+      <button class="ask-ai-btn" onclick="showAITool(currentPage)"><span>🤖</span><span>问AI</span></button>
+    </div>
+
+    <!-- 首页 -->
+    <section class="page active" id="page-home">
+      <div class="welcome">
+        <div class="clock" id="clock">--:--:--</div>
+        <h2 id="greeting">你好，恩恩 👋</h2>
+        <p id="greetingSub">今天也要加油哦～</p>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-label">距计算机二级</div>
+          <div class="stat-value" id="examDays">--<span class="unit">天</span></div>
+          <div class="stat-sub">2026年9月考试</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">连续阅读</div>
+          <div class="stat-value" id="readStreak">0<span class="unit">天</span></div>
+          <div class="stat-sub">坚持就是胜利</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">本周健身</div>
+          <div class="stat-value" id="weekFitness">0/3<span class="unit">次</span></div>
+          <div class="stat-sub">周二/四/六</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">本月结余</div>
+          <div class="stat-value" id="monthBalance">¥0</div>
+          <div class="stat-sub" id="monthBalanceSub">收入-支出</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="emoji">📋</span>今日待办</div>
+        <div id="homeTodoList"></div>
+        <div class="form-group" style="margin-top:10px;display:flex;gap:6px">
+          <input class="form-input" id="todoInput" placeholder="添加待办事项..." onkeydown="if(event.key==='Enter')addTodo()">
+          <button class="btn btn-primary btn-sm" onclick="addTodo()">+</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="emoji">⚡</span>快捷入口</div>
+        <div class="quick-grid">
+          <div class="quick-btn" onclick="switchPageByName('checkin')"><span class="qicon">✅</span><span class="qtext">每日打卡</span></div>
+          <div class="quick-btn" onclick="switchPageByName('account')"><span class="qicon">💰</span><span class="qtext">记一笔</span></div>
+          <div class="quick-btn" onclick="switchPageByName('read')"><span class="qicon">📖</span><span class="qtext">阅读打卡</span></div>
+          <div class="quick-btn" onclick="switchPageByName('computer')"><span class="qicon">💻</span><span class="qtext">计算机</span></div>
+          <div class="quick-btn" onclick="switchPageByName('tax')"><span class="qicon">🧾</span><span class="qtext">税务</span></div>
+          <div class="quick-btn" onclick="switchPageByName('inspire')"><span class="qicon">✨</span><span class="qtext">灵感</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 每日打卡 -->
+    <section class="page" id="page-checkin">
+      <div class="card">
+        <div class="card-title"><span class="emoji">✅</span>今日打卡 <span style="margin-left:auto;font-size:12px;color:var(--text-dim)" id="todayDate"></span></div>
+        <div id="checkinList">
+          <div class="check-item" id="chk-read" onclick="toggleCheck('read')">
+            <div class="check-circle">✓</div>
+            <div class="check-info"><div class="check-name">📖 阅读</div><div class="check-desc">每日30-40分钟</div></div>
+          </div>
+          <div class="check-item" id="chk-computer" onclick="toggleCheck('computer')">
+            <div class="check-circle">✓</div>
+            <div class="check-info"><div class="check-name">💻 计算机学习</div><div class="check-desc">每日1小时</div></div>
+          </div>
+          <div class="check-item" id="chk-tax" onclick="toggleCheck('tax')">
+            <div class="check-circle">✓</div>
+            <div class="check-info"><div class="check-name">🧾 税务学习</div><div class="check-desc">每日30分钟</div></div>
+          </div>
+          <div class="check-item" id="chk-fitness" onclick="toggleCheck('fitness')">
+            <div class="check-circle">✓</div>
+            <div class="check-info"><div class="check-name">💪 健身</div><div class="check-desc">周二/四/六</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="emoji">📊</span>本周打卡</div>
+        <div class="bar-chart" id="weekChart"></div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-label">连续打卡</div><div class="stat-value" id="streakDays">0<span class="unit">天</span></div></div>
+        <div class="stat-card"><div class="stat-label">本周完成</div><div class="stat-value" id="weekDone">0<span class="unit">/28</span></div></div>
+      </div>
+    </section>
+
+    <!-- 记账 -->
+    <section class="page" id="page-account">
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-label">本月收入</div><div class="stat-value" style="color:var(--green)" id="accIncome">¥0</div></div>
+        <div class="stat-card"><div class="stat-label">本月支出</div><div class="stat-value" style="color:var(--red)" id="accExpense">¥0</div></div>
+        <div class="stat-card"><div class="stat-label">本月结余</div><div class="stat-value" id="accBalance">¥0</div></div>
+      </div>
+      <div class="card">
+        <div class="month-nav" style="margin-bottom:12px">
+          <button class="btn btn-sm" onclick="switchAccountMonth(-1)">‹</button>
+          <div class="m-title" id="accMonthTitle">2026年7月</div>
+          <button class="btn btn-sm" onclick="switchAccountMonth(1)">›</button>
+        </div>
+        <div class="type-switch" id="accTypeSwitch">
+          <button class="active expense" onclick="setAccType('expense')">支出</button>
+          <button onclick="setAccType('income')" class="income">收入</button>
+        </div>
+        <div class="amount-display">
+          <span class="yen">¥</span><span class="amt" id="amtDisplay">0</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">分类</label>
+          <div class="cat-grid" id="catGrid"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">日期</label>
+          <input type="date" class="form-input" id="accDate">
+        </div>
+        <div class="form-group">
+          <label class="form-label">备注</label>
+          <input type="text" class="form-input" id="accNote" placeholder="写点什么...">
+        </div>
+        <input type="hidden" id="accEditId">
+        <button class="btn btn-primary btn-block" onclick="addAccount()" id="accSaveBtn">保存记账</button>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="emoji">📝</span>流水账</div>
+        <div id="accList"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="emoji">📈</span>分类统计</div>
+        <div id="catStat"></div>
+      </div>
+    </section>
+
+    <!-- 阅读 -->
+    <section class="page" id="page-read">
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-label">连续阅读</div><div class="stat-value" id="readStreak2">0<span class="unit">天</span></div></div>
+        <div class="stat-card"><div class="stat-label">本周阅读</div><div class="stat-value" id="readWeek">0<span class="unit">/4天</span></div></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="emoji">📖</span>今日阅读打卡</div>
+        <p style="font-size:13px;color:var(--text-dim);margin-bottom:12px">目标：每周3-4天，每次30-40分钟</p>
+        <button class="btn btn-primary btn-block" id="readCheckBtn" onclick="toggleReadCheck()">📖 今日已阅读</button>
+      </div>
+      <a class="link-btn" href="https://weread.qq.com/" target="_blank" rel="noopener">
+        <span class="lb-icon">📚</span>
+        <div class="lb-text">
+          <div class="lb-title">微信读书</div>
+          <div class="lb-desc">点击打开 weread.qq.com</div>
+        </div>
+        <span style="color:var(--text-dim)">›</span>
+      </a>
+      <div class="card">
+        <div class="card-title"><span class="emoji">📚</span>推荐书单</div>
+        <div class="collapse-section" onclick="toggleSection('book-pro')">
+          <div class="collapse-header"><span><span class="ch-icon">💼</span> 专业类</span><span class="arrow">▼</span></div>
+          <div class="collapse-body"><div class="collapse-body-inner">
+            <p style="font-size:13px;line-height:1.8">
+              • 《会计学原理》——打牢基础<br>
+              • 《税法》最新版——考证必备<br>
+              • 《Excel财务应用实战》——办公提效<br>
+              • 《审计学》——进阶提升<br>
+              • 《财务管理》——核心课程
+            </p>
+          </div></div>
+        </div>
+        <div class="collapse-section" onclick="toggleSection('book-fun')">
+          <div class="collapse-header"><span><span class="ch-icon">🌈</span> 兴趣类</span><span class="arrow">▼</span></div>
+          <div class="collapse-body"><div class="collapse-body-inner">
+            <p style="font-size:13px;line-height:1.8">
+              • 《猫的优雅》——吸猫必读<br>
+              • 《小王子》——治愈心灵<br>
+              • 《被讨厌的勇气》——自我成长<br>
+              • 《人类简史》——开阔视野<br>
+              • 《活着》——余华经典
+            </p>
+          </div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="emoji">✍️</span>阅读笔记</div>
+        <div id="readNotes"></div>
+        <div class="form-group" style="margin-top:8px">
+          <textarea class="form-textarea" id="readNoteInput" placeholder="记录今天的读书心得..."></textarea>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="saveNote('read')">添加笔记</button>
+      </div>
+    </section>
+
+    <!-- 计算机二级 -->
+    <section class="page" id="page-computer">
+      <div class="welcome" style="text-align:center">
+        <div style="font-size:13px;color:var(--text-dim)">距考试还有</div>
+        <div style="font-size:42px;font-weight:700;margin:6px 0" id="examDaysBig">--</div>
+        <div style="font-size:12px;color:var(--text-dim)">2026年9月 · 时长120分钟 · 60分合格</div>
+      </div>
+      <div class="collapse-section" onclick="toggleSection('comp-1')">
+        <div class="collapse-header"><span><span class="ch-icon">📋</span> 考试题型与分值</span><span class="arrow">▼</span></div>
+        <div class="collapse-body"><div class="collapse-body-inner">
+          <table class="tbl">
+            <tr><th>题型</th><th>分值</th><th>说明</th></tr>
+            <tr><td>选择题</td><td>20分</td><td>公共基础+Office</td></tr>
+            <tr><td>Word</td><td>30分</td><td>排版操作</td></tr>
+            <tr><td>Excel</td><td>30分</td><td>函数+图表+数据</td></tr>
+            <tr><td>PPT</td><td>20分</td><td>演示文稿制作</td></tr>
+            <tr><td><b>合计</b></td><td><b>100分</b></td><td>60分合格</td></tr>
+          </table>
+        </div></div>
+      </div>
+      <div class="collapse-section" onclick="toggleSection('comp-2')">
+        <div class="collapse-header"><span><span class="ch-icon">📊</span> Excel高频函数</span><span class="arrow">▼</span></div>
+        <div class="collapse-body"><div class="collapse-body-inner">
+          <table class="tbl">
+            <tr><th>函数</th><th>用法</th><th>示例</th></tr>
+            <tr><td><code>IF</code></td><td>条件判断</td><td><code>=IF(A1>=60,"及格","不及格")</code></td></tr>
+            <tr><td><code>VLOOKUP</code></td><td>垂直查找</td><td><code>=VLOOKUP(A1,B:C,2,0)</code></td></tr>
+            <tr><td><code>SUMIFS</code></td><td>多条件求和</td><td><code>=SUMIFS(B:B,A:A,">100")</code></td></tr>
+            <tr><td><code>COUNTIFS</code></td><td>多条件计数</td><td><code>=COUNTIFS(A:A,"男")</code></td></tr>
+            <tr><td><code>AVERAGEIFS</code></td><td>多条件平均值</td><td><code>=AVERAGEIFS(B:B,A:A,">0")</code></td></tr>
+            <tr><td><code>MID</code></td><td>截取字符串</td><td><code>=MID(A1,3,2)</code></td></tr>
+            <tr><td><code>LEFT</code></td><td>左截取</td><td><code>=LEFT(A1,3)</code></td></tr>
+            <tr><td><code>RIGHT</code></td><td>右截取</td><td><code>=RIGHT(A1,4)</code></td></tr>
+            <tr><td><code>DATEDIF</code></td><td>日期差</td><td><code>=DATEDIF(A1,TODAY(),"Y")</code></td></tr>
+            <tr><td><code>RANK.EQ</code></td><td>排名</td><td><code>=RANK.EQ(A1,A:A)</code></td></tr>
+          </table>
+        </div></div>
+      </div>
+      <div class="collapse-section" onclick="toggleSection('comp-3')">
+        <div class="collapse-header"><span><span class="ch-icon">📄</span> Word重点考点</span><span class="arrow">▼</span></div>
+        <div class="collapse-body"><div class="collapse-body-inner">
+          <p style="font-size:13px;line-height:1.9">
+            • <b>样式</b>：标题1/2/3、修改样式格式<br>
+            • <b>多级列表</b>：与标题样式绑定<br>
+            • <b>目录</b>：自动生成、更新域<br>
+            • <b>邮件合并</b>：数据源+主文档<br>
+            • <b>分节符</b>：不同页面方向/页眉页脚<br>
+            • <b>水印</b>：自定义文字/图片水印<br>
+            • <b>页面设置</b>：页边距、纸张方向
+          </p>
+        </div></div>
+      </div>
+      <div class="collapse-section" onclick="toggleSection('comp-4')">
+        <div class="collapse-header"><span><span class="ch-icon">📽️</span> PPT重点考点</span><span class="arrow">▼</span></div>
+        <div class="collapse-body"><div class="collapse-body-inner">
+          <p style="font-size:13px;line-height:1.9">
+            • <b>母版</b>：统一修改所有幻灯片<br>
+            • <b>动画</b>：进入/强调/退出/动作路径<br>
+            • <b>切换</b>：页面切换效果、自动换片<br>
+            • <b>超链接</b>：链接到幻灯片/URL<br>
+            • <b>隐藏幻灯片</b>：放映时跳过<br>
+            • <b>排练计时</b>：自动放映
+          </p>
+        </div></div>
+      </div>
+      <div class="collapse-section" onclick="toggleSection('comp-5')">
+        <div class="collapse-header"><span><span class="ch-icon">🎯</span> 7天备考冲刺</span><span class="arrow">▼</span></div>
+        <div class="collapse-body"><div class="collapse-body-inner">
+          <p style="font-size:13px;line-height:1.9">
+            <b>Day1-2</b>：选择题刷题（公共基础）<br>
+            <b>Day3</b>：Word专项（样式/目录/邮件合并）<br>
+            <b>Day4</b>：Excel专项（函数+数据透视表）<br>
+            <b>Day5</b>：PPT专项（母版+动画）<br>
+            <b>Day6</b>：模拟真题1套（限时120分钟）<br>
+            <b>Day7</b>：模拟真题2套+错题复习
+          </p>
+        </div></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="emoji">✍️</span>学习进度笔记</div>
+        <div id="compNotes"></div>
+        <div class="form-group" style="margin-top:8px">
+          <textarea class="form-textarea" id="compNoteInput" placeholder="记录学习进度..."></textarea>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="saveNote('computer')">添加笔记</button>
+      </div>
+    </section>
+
+    <!-- 税务 -->
+    <section class="page" id="page-tax">
+      <div class="collapse-section" onclick="toggleSection('tax-1')">
+        <div class="collapse-header"><span><span class="ch-icon">🏪</span> 小规模纳税人政策（2026）</span><span class="arrow">▼</span></div>
+        <div class="collapse-body"><div class="collapse-body-inner">
+          <p style="font-size:13px;line-height:1.9">
+            • <b>征收率</b>：标准3%，优惠期1%<br>
+            • <b>免税额度</b>：季度销售额≤30万免征增值税<br>
+            • <b>申报周期</b>：季度申报（1/4/7/10月）<br>
+            • <b>附加税</b>：城建税7%/5%/1%+教育附加3%+地方教育附加2%<br>
+            • <b>印花税</b>：按合同金额万分之三<br>
+            • <b>企业所得税</b>：小型微利企业优惠税率
+          </p>
+        </div></div>
+      </div>
+      <div class="collapse-section" onclick="toggleSection('tax-2')">
+        <div class="collapse-header"><span><span class="ch-icon">🏢</span> 一般纳税人政策</span><span class="arrow">▼</span></div>
+        <div class="collapse-body"><div class="collapse-body-inner">
+          <p style="font-size:13px;line-height:1.9">
+            • <b>税率</b>：13%（货物）/ 9%（运输、建筑）/ 6%（服务）<br>
+            • <b>红线</b>：连续12个月销售额≥500万须转一般纳税人<br>
+            • <b>四流一致</b>：合同流、资金流、发票流、货物流<br>
+            • <b>进项抵扣</b>：取得增值税专用发票方可抵扣<br>
+            • <b>申报</b>：月度申报，次月15日前
+          </p>
+        </div></div>
+      </div>
+      <div class="collapse-section" onclick="toggleSection('tax-3')">
+        <div class="collapse-header"><span><span class="ch-icon">📡</span> 平台数据监管（2026.3起）</span><span class="arrow">▼</span></div>
+        <div class="collapse-body"><div class="collapse-body-inner">
+          <p style="font-size:13px;line-height:1.9">
+            • <b>全平台报送</b>：淘宝/天猫/京东/拼多多/抖音/快手等按月报送销售数据<br>
+            • <b>自动比对</b>：平台数据 vs 申报数据，差异自动预警<br>
+            • <b>预警指标</b>：销售额差异>10%、零申报但有平台流水<br>
+            • <b>稽查重点</b>：私户收款、刷单、虚假交易<br>
+            • <b>应对</b>：确保平台流水全部入账申报，保留真实交易凭证
+          </p>
+        </div></div>
+      </div>
+      <div class="collapse-section" onclick="toggleSection('tax-4')">
+        <div class="collapse-header"><span><span class="ch-icon">📝</span> 季度申报实操流程</span><span class="arrow">▼</span></div>
+        <div class="collapse-body"><div class="collapse-body-inner">
+          <p style="font-size:13px;line-height:1.9">
+            <b>1. 数据准备</b>：整理季度销售明细、进项发票、银行流水<br>
+            <b>2. 增值税申报</b>：填写《增值税纳税申报表》小规模适用表<br>
+            <b>3. 企税预缴</b>：填写《企业所得税预缴申报表》<br>
+            <b>4. 个税申报</b>：工资薪金代扣代缴+经营所得<br>
+            <b>5. 附加税</b>：以增值税为基数计算<br>
+            <b>6. 印花税</b>：按合同汇总申报<br>
+            <b>7. 审核</b>：四流一致性检查后提交
+          </p>
+        </div></div>
+      </div>
+      <div class="collapse-section" onclick="toggleSection('tax-5')">
+        <div class="collapse-header"><span><span class="ch-icon">🛒</span> 电商特殊场景处理</span><span class="arrow">▼</span></div>
+        <div class="collapse-body"><div class="collapse-body-inner">
+          <p style="font-size:13px;line-height:1.9">
+            • <b>满减活动</b>：按折扣后金额确认收入，发票注明折扣额<br>
+            • <b>买赠</b>：赠品视同销售，需缴纳增值税<br>
+            • <b>刷单</b>：虚假交易不可入账，但平台已报送需合理解释<br>
+            • <b>退款</b>：开具红字发票冲减当期收入<br>
+            • <b>私户收款</b>：需存入对公账户，否则面临补税+罚款<br>
+            • <b>抖音直播</b>：打赏/带货收入均需申报，平台代扣代缴
+          </p>
+        </div></div>
+      </div>
+      <div class="collapse-section" onclick="toggleSection('tax-6')">
+        <div class="collapse-header"><span><span class="ch-icon">📅</span> 2026报税时间节点</span><span class="arrow">▼</span></div>
+        <div class="collapse-body"><div class="collapse-body-inner">
+          <table class="tbl">
+            <tr><th>月份</th><th>申报期</th><th>内容</th></tr>
+            <tr><td>1月</td><td>1-15日</td><td>Q4季度申报+12月月报</td></tr>
+            <tr><td>4月</td><td>1-15日</td><td>Q1季度申报</td></tr>
+            <tr><td>5月</td><td>1-31日</td><td>企业所得税汇算清缴</td></tr>
+            <tr><td>7月</td><td>1-15日</td><td>Q2季度申报</td></tr>
+            <tr><td>10月</td><td>1-15日</td><td>Q3季度申报</td></tr>
+            <tr><td>次年1月</td><td>1-15日</td><td>Q4季度申报</td></tr>
+          </table>
+        </div></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="emoji">✍️</span>财务实操笔记</div>
+        <div id="taxNotes"></div>
+        <div class="form-group" style="margin-top:8px">
+          <textarea class="form-textarea" id="taxNoteInput" placeholder="记录实操要点..."></textarea>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="saveNote('tax')">添加笔记</button>
+      </div>
+    </section>
+
+    <!-- 灵感创作 -->
+    <section class="page" id="page-inspire">
+      <div class="welcome" style="text-align:center">
+        <h2>🐱 猫咪内容创作助手</h2>
+        <p>灵感库 · 标题生成 · 热门标签 · 二创素材</p>
+      </div>
+
+      <!-- 7-1 灵感库 -->
+      <div class="card">
+        <div class="card-title"><span class="emoji">💡</span>内容灵感库（10个选题）</div>
+        <div id="topicList"></div>
+      </div>
+
+      <!-- 7-2 标题生成器 -->
+      <div class="card">
+        <div class="card-title"><span class="emoji">🔥</span>爆款标题生成器</div>
+        <div class="form-group" style="display:flex;gap:6px">
+          <input class="form-input" id="titleKeyword" placeholder="输入关键词，如：猫咪、橘猫、英短..." onkeydown="if(event.key==='Enter')generateTitle()">
+          <button class="btn btn-primary" onclick="generateTitle()">生成</button>
+        </div>
+        <div class="title-list" id="titleList"></div>
+      </div>
+
+      <!-- 7-3 热门标签 -->
+      <div class="card">
+        <div class="card-title"><span class="emoji">#️⃣</span>热门话题标签<button class="btn btn-sm" style="margin-left:auto" onclick="copyAllTags()">一键复制</button></div>
+        <div class="tag-grid" id="tagGrid"></div>
+      </div>
+
+      <!-- 7-4 二创素材 -->
+      <div class="card">
+        <div class="card-title"><span class="emoji">🎬</span>二创素材库</div>
+        <div id="remakeList"></div>
+      </div>
+
+      <!-- 7-5 文案模板 -->
+      <div class="card">
+        <div class="card-title"><span class="emoji">📝</span>文案模板</div>
+        <div class="collapse-section" onclick="toggleSection('tpl-xhs')">
+          <div class="collapse-header"><span><span class="ch-icon">📕</span> 小红书文案模板</span><span class="arrow">▼</span></div>
+          <div class="collapse-body"><div class="collapse-body-inner">
+            <div style="background:var(--card-2);padding:12px;border-radius:8px;font-size:13px;line-height:1.7;white-space:pre-wrap" id="xhsTpl"></div>
+            <button class="btn btn-sm" style="margin-top:8px" onclick="copyText(document.getElementById('xhsTpl').innerText)">复制文案</button>
+          </div></div>
+        </div>
+        <div class="collapse-section" onclick="toggleSection('tpl-dy')">
+          <div class="collapse-header"><span><span class="ch-icon">🎵</span> 抖音文案模板</span><span class="arrow">▼</span></div>
+          <div class="collapse-body"><div class="collapse-body-inner">
+            <div style="background:var(--card-2);padding:12px;border-radius:8px;font-size:13px;line-height:1.7;white-space:pre-wrap" id="dyTpl"></div>
+            <button class="btn btn-sm" style="margin-top:8px" onclick="copyText(document.getElementById('dyTpl').innerText)">复制文案</button>
+          </div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 健身 -->
+    <section class="page" id="page-fitness">
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-label">本周目标</div><div class="stat-value">3<span class="unit">次</span></div><div class="stat-sub">周二/四/六</div></div>
+        <div class="stat-card"><div class="stat-label">本周完成</div><div class="stat-value" id="fitWeek">0<span class="unit">次</span></div><div class="progress-bar"><div class="progress-fill" id="fitProgress" style="width:0%"></div></div></div>
+        <div class="stat-card"><div class="stat-label">本月完成</div><div class="stat-value" id="fitMonth">0<span class="unit">次</span></div></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="emoji">💪</span>健身打卡</div>
+        <p style="font-size:13px;color:var(--text-dim);margin-bottom:12px">建议：每次30-45分钟，有氧+力量结合</p>
+        <button class="btn btn-primary btn-block" id="fitCheckBtn" onclick="toggleFitCheck()">💪 今日健身打卡</button>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="emoji">📊</span>本月打卡记录</div>
+        <div id="fitLog"></div>
+      </div>
+    </section>
+
+    <!-- 财税资讯 -->
+    <section class="page" id="page-news">
+      <div class="card">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px" id="newsFilter">
+          <button class="btn btn-sm btn-primary" onclick="filterNews('all',this)">全部</button>
+          <button class="btn btn-sm" onclick="filterNews('电商税务',this)">电商税务</button>
+          <button class="btn btn-sm" onclick="filterNews('税收优惠',this)">税收优惠</button>
+          <button class="btn btn-sm" onclick="filterNews('实操干货',this)">实操干货</button>
+          <button class="btn btn-sm" onclick="filterNews('考证备考',this)">考证备考</button>
+        </div>
+        <div id="newsList"></div>
+      </div>
+    </section>
+
+    <!-- AI助手 -->
+    <section class="page" id="page-ai">
+      <div class="chat-page">
+        <div class="chat-msgs" id="chatMsgs">
+          <div class="ai-msg bot">你好，恩恩！我是你的AI助手 🤖 可以问我税务、Excel、电商记账、猫咪创作等问题～</div>
+        </div>
+        <div class="ai-quick">
+          <button onclick="quickAsk('小规模纳税人免税政策？')">小规模免税政策</button>
+          <button onclick="quickAsk('VLOOKUP函数怎么用？')">VLOOKUP用法</button>
+          <button onclick="quickAsk('电商刷单税务风险')">电商刷单风险</button>
+          <button onclick="quickAsk('猫咪视频拍摄技巧')">猫咪拍摄技巧</button>
+          <button onclick="quickAsk('如何做全盘账？')">全盘账流程</button>
+        </div>
+        <div class="ai-input-bar">
+          <input id="chatInput" placeholder="输入你的问题..." onkeydown="if(event.key==='Enter')sendAIMessage()">
+          <button class="ai-send" onclick="sendAIMessage()">➤</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 设置 -->
+    <section class="page" id="page-settings">
+      <div class="card">
+        <div class="card-title"><span class="emoji">👤</span>个人信息</div>
+        <p style="font-size:13px;line-height:2">
+          昵称：恩恩<br>
+          身份：会计学生 / 猫咪博主<br>
+          目标：计算机二级 + 税务实操 + 内容创作
+        </p>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="emoji">💾</span>数据管理</div>
+        <button class="btn btn-block" style="margin-bottom:8px" onclick="exportData()">📥 导出全部数据</button>
+        <button class="btn btn-danger btn-block" onclick="resetData()">🗑️ 重置所有数据</button>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="emoji">ℹ️</span>关于</div>
+        <p style="font-size:13px;color:var(--text-dim);line-height:1.8">
+          恩恩个人工作台 v1.0<br>
+          PWA · 离线可用 · 数据本地存储<br>
+          所有数据保存在你的浏览器中
+        </p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- AI弹窗 -->
+<div class="ai-overlay" id="aiOverlay" onclick="closeAITool()"></div>
+<div class="ai-modal" id="aiModal">
+  <div class="ai-modal-head">
+    <div class="ai-title">🤖 <span id="aiModalTitle">AI助手</span></div>
+    <button class="ai-modal-close" onclick="closeAITool()">×</button>
+  </div>
+  <div class="ai-msgs" id="aiModalMsgs">
+    <div class="ai-msg bot">你好！我是该页面的AI助手，有什么可以帮你？</div>
+  </div>
+  <div class="ai-quick" id="aiModalQuick"></div>
+  <div class="ai-input-bar">
+    <input id="aiModalInput" placeholder="输入问题..." onkeydown="if(event.key==='Enter')sendAIModal()">
+    <button class="ai-send" onclick="sendAIModal()">➤</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== 全局状态 ===== */
+let currentPage='home';
+let accType='expense';
+let accCat='';
+let accMonth=new Date();
+let editingAccId=null;
+let newsCatFilter='all';
+
+const CATS={
+  expense:[
+    {key:'餐饮',icon:'🍜',color:'#fb923c'},
+    {key:'交通',icon:'🚌',color:'#60a5fa'},
+    {key:'购物',icon:'🛍️',color:'#ec4899'},
+    {key:'学习',icon:'📚',color:'#a855f7'},
+    {key:'健身',icon:'💪',color:'#f87171'},
+    {key:'猫咪',icon:'🐱',color:'#fbbf24'},
+    {key:'其他',icon:'💡',color:'#94a3b8'}
+  ],
+  income:[
+    {key:'工资',icon:'💰',color:'#4ade80'},
+    {key:'兼职',icon:'💼',color:'#22d3ee'},
+    {key:'理财',icon:'📈',color:'#a855f7'},
+    {key:'其他',icon:'🎁',color:'#94a3b8'}
+  ]
+};
+
+/* ===== 页面切换 ===== */
+function switchPage(name,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(el)el.classList.add('active');
+  else{
+    const items=document.querySelectorAll('.nav-item');
+    const idx=['home','checkin','account','read','computer','tax','inspire','fitness','news','ai','settings'].indexOf(name);
+    if(idx>=0&&items[idx])items[idx].classList.add('active');
+  }
+  currentPage=name;
+  const titles={home:['首页概览','欢迎使用恩恩工作台'],checkin:['每日打卡','坚持每一天'],account:['记账流水账','理清每一分钱'],read:['阅读计划','每周3-4天'],computer:['计算机二级','60分合格'],tax:['税务知识','2026最新政策'],inspire:['灵感创作','猫咪内容助手'],fitness:['健身记录','周二/四/六'],news:['财税资讯','实时更新'],ai:['AI助手','随时问'],settings:['设置','个性化配置']};
+  document.getElementById('pageTitle').textContent=titles[name][0];
+  document.getElementById('pageSub').textContent=titles[name][1];
+  if(window.innerWidth<=768){document.getElementById('sidebar').classList.remove('show');document.getElementById('overlay').classList.remove('show');}
+  if(name==='account'){renderAccountList();renderCatStat();}
+  if(name==='checkin')renderWeekChart();
+  if(name==='home')renderHomeTodo();
+  if(name==='fitness')renderFitLog();
+}
+
+function switchPageByName(name){
+  const items=document.querySelectorAll('.nav-item');
+  const idx=['home','checkin','account','read','computer','tax','inspire','fitness','news','ai','settings'].indexOf(name);
+  switchPage(name,items[idx]);
+}
+
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('show');
+  document.getElementById('overlay').classList.toggle('show');
+}
+
+/* ===== 折叠 ===== */
+function toggleSection(id){
+  document.getElementById(id).classList.toggle('open');
+}
+
+/* ===== Toast ===== */
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),1800);
+}
+
+/* ===== 时钟 ===== */
+function updateClock(){
+  const now=new Date();
+  const h=String(now.getHours()).padStart(2,'0');
+  const m=String(now.getMinutes()).padStart(2,'0');
+  const s=String(now.getSeconds()).padStart(2,'0');
+  const el=document.getElementById('clock');
+  if(el)el.textContent=h+':'+m+':'+s;
+  const greetEl=document.getElementById('greeting');
+  const subEl=document.getElementById('greetingSub');
+  if(greetEl){
+    const h2=now.getHours();
+    let g,s;
+    if(h2<6){g='夜深了，恩恩 🌙';s='早点休息哦～';}
+    else if(h2<11){g='早上好，恩恩 ☀️';s='新的一天，加油！';}
+    else if(h2<14){g='中午好，恩恩 🌤️';s='记得吃午饭～';}
+    else if(h2<18){g='下午好，恩恩 🌅';s='保持专注哦～';}
+    else if(h2<22){g='晚上好，恩恩 🌙';s='回顾一下今天吧～';}
+    else{g='夜深了，恩恩 🌙';s='该休息啦～';}
+    greetEl.textContent=g;subEl.textContent=s;
+  }
+}
+
+/* ===== 考试倒计时 ===== */
+function calcExamDays(){
+  const exam=new Date('2026-09-26');
+  const now=new Date();
+  const days=Math.ceil((exam-now)/(1000*60*60*24));
+  const e1=document.getElementById('examDays');
+  const e2=document.getElementById('examDaysBig');
+  if(e1)e1.innerHTML=days+'<span class="unit">天</span>';
+  if(e2)e2.textContent=days+'天';
+  return days;
+}
+
+/* ===== 待办 ===== */
+function getTodos(){return JSON.parse(localStorage.getItem('enn_todos')||'[]');}
+function setTodos(t){localStorage.setItem('enn_todos',JSON.stringify(t));}
+function addTodo(){
+  const input=document.getElementById('todoInput');
+  const text=input.value.trim();
+  if(!text)return;
+  const todos=getTodos();
+  todos.unshift({id:Date.now(),text,done:false});
+  setTodos(todos);
+  input.value='';
+  renderHomeTodo();
+  showToast('已添加待办');
+}
+function toggleTodo(id){
+  const todos=getTodos();
+  const t=todos.find(x=>x.id===id);
+  if(t)t.done=!t.done;
+  setTodos(todos);
+  renderHomeTodo();
+}
+function deleteTodo(id){
+  let todos=getTodos();
+  todos=todos.filter(x=>x.id!==id);
+  setTodos(todos);
+  renderHomeTodo();
+}
+function renderHomeTodo(){
+  const list=document.getElementById('homeTodoList');
+  const todos=getTodos();
+  if(!todos.length){list.innerHTML='<div class="empty">暂无待办，添加一个吧～</div>';return;}
+  list.innerHTML=todos.map(t=>`<div class="todo-item ${t.done?'done':''}">
+    <div class="todo-check" onclick="toggleTodo(${t.id})">✓</div>
+    <div class="todo-text">${escapeHtml(t.text)}</div>
+    <button class="todo-del" onclick="deleteTodo(${t.id})">×</button>
+  </div>`).join('');
+}
+
+/* ===== 打卡 ===== */
+function getCheckin(){return JSON.parse(localStorage.getItem('enn_checkin')||'{}');}
+function setCheckin(c){localStorage.setItem('enn_checkin',JSON.stringify(c));}
+function getTodayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function toggleCheck(type){
+  const c=getCheckin();
+  const key=getTodayKey();
+  if(!c[key])c[key]={};
+  c[key][type]=!c[key][type];
+  setCheckin(c);
+  updateCheckinUI();
+  renderWeekChart();
+  showToast(c[key][type]?'打卡成功 ✓':'已取消');
+}
+function updateCheckinUI(){
+  const c=getCheckin();
+  const today=c[getTodayKey()]||{};
+  ['read','computer','tax','fitness'].forEach(t=>{
+    const el=document.getElementById('chk-'+t);
+    if(el){el.classList.toggle('done',!!today[t]);}
+  });
+  document.getElementById('todayDate').textContent=getTodayKey();
+  // 连续打卡天数
+  let streak=0;
+  let d=new Date();
+  while(true){
+    const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const day=c[k];
+    if(day&&(day.read||day.computer||day.tax||day.fitness)){streak++;d.setDate(d.getDate()-1);}
+    else break;
+  }
+  document.getElementById('streakDays').innerHTML=streak+'<span class="unit">天</span>';
+  document.getElementById('readStreak').innerHTML=streak+'<span class="unit">天</span>';
+  document.getElementById('readStreak2').innerHTML=streak+'<span class="unit">天</span>';
+  // 本周完成
+  const now=new Date();
+  const day=now.getDay()||7;
+  let weekDone=0;
+  for(let i=0;i<day;i++){
+    const wd=new Date(now);wd.setDate(wd.getDate()-i);
+    const k=wd.getFullYear()+'-'+String(wd.getMonth()+1).padStart(2,'0')+'-'+String(wd.getDate()).padStart(2,'0');
+    const dd=c[k]||{};
+    if(dd.read)weekDone++;
+    if(dd.computer)weekDone++;
+    if(dd.tax)weekDone++;
+    if(dd.fitness)weekDone++;
+  }
+  document.getElementById('weekDone').innerHTML=weekDone+'<span class="unit">/28</span>';
+  // 健身本周
+  let fitWeek=0;
+  for(let i=0;i<day;i++){
+    const wd=new Date(now);wd.setDate(wd.getDate()-i);
+    const k=wd.getFullYear()+'-'+String(wd.getMonth()+1).padStart(2,'0')+'-'+String(wd.getDate()).padStart(2,'0');
+    if((c[k]||{}).fitness)fitWeek++;
+  }
+  document.getElementById('weekFitness').innerHTML=fitWeek+'/3<span class="unit">次</span>';
+  document.getElementById('fitWeek').innerHTML=fitWeek+'<span class="unit">次</span>';
+  document.getElementById('fitProgress').style.width=(fitWeek/3*100)+'%';
+  // 阅读本周
+  let readWeek=0;
+  for(let i=0;i<day;i++){
+    const wd=new Date(now);wd.setDate(wd.getDate()-i);
+    const k=wd.getFullYear()+'-'+String(wd.getMonth()+1).padStart(2,'0')+'-'+String(wd.getDate()).padStart(2,'0');
+    if((c[k]||{}).read)readWeek++;
+  }
+  document.getElementById('readWeek').innerHTML=readWeek+'<span class="unit">/4天</span>';
+}
+function renderWeekChart(){
+  const el=document.getElementById('weekChart');
+  if(!el)return;
+  const c=getCheckin();
+  const now=new Date();
+  const day=now.getDay()||7;
+  const days=['一','二','三','四','五','六','日'];
+  let html='';
+  for(let i=0;i<7;i++){
+    const wd=new Date(now);wd.setDate(wd.getDate()-(day-1-i));
+    const k=wd.getFullYear()+'-'+String(wd.getMonth()+1).padStart(2,'0')+'-'+String(wd.getDate()).padStart(2,'0');
+    const dd=c[k]||{};
+    const cnt=(dd.read?1:0)+(dd.computer?1:0)+(dd.tax?1:0)+(dd.fitness?1:0);
+    const h=cnt?cnt/4*100:0;
+    html+=`<div class="bar-col"><div class="bar-val">${cnt}</div><div class="bar ${cnt?'':'empty'}" style="height:${h}%"></div><div class="bar-label">${days[i]}</div></div>`;
+  }
+  el.innerHTML=html;
+}
+
+/* ===== 阅读/健身打卡 ===== */
+function toggleReadCheck(){
+  const c=getCheckin();
+  const key=getTodayKey();
+  if(!c[key])c[key]={};
+  c[key].read=!c[key].read;
+  setCheckin(c);
+  const btn=document.getElementById('readCheckBtn');
+  if(c[key].read){btn.textContent='✓ 今日已阅读';btn.style.background='var(--green)';}
+  else{btn.textContent='📖 今日阅读打卡';btn.style.background='';}
+  updateCheckinUI();renderWeekChart();
+  showToast(c[key].read?'阅读打卡成功':'已取消');
+}
+function toggleFitCheck(){
+  const c=getCheckin();
+  const key=getTodayKey();
+  if(!c[key])c[key]={};
+  c[key].fitness=!c[key].fitness;
+  setCheckin(c);
+  const btn=document.getElementById('fitCheckBtn');
+  if(c[key].fitness){btn.textContent='✓ 今日已健身';btn.style.background='var(--green)';}
+  else{btn.textContent='💪 今日健身打卡';btn.style.background='';}
+  updateCheckinUI();renderWeekChart();renderFitLog();
+  showToast(c[key].fitness?'健身打卡成功':'已取消');
+}
+function renderFitLog(){
+  const el=document.getElementById('fitLog');
+  if(!el)return;
+  const c=getCheckin();
+  const now=new Date();
+  const logs=[];
+  Object.keys(c).sort().reverse().forEach(k=>{
+    if(c[k]&&c[k].fitness){
+      const d=new Date(k);
+      if(d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()){
+        logs.push(k);
+      }
+    }
+  });
+  document.getElementById('fitMonth').innerHTML=logs.length+'<span class="unit">次</span>';
+  if(!logs.length){el.innerHTML='<div class="empty">本月暂无健身记录</div>';return;}
+  el.innerHTML=logs.map(k=>`<div class="record-item"><div class="record-icon">💪</div><div class="record-info"><div class="record-cat">健身打卡</div><div class="record-note">${k}</div></div><div class="record-amount" style="color:var(--green)">+1</div></div>`).join('');
+}
+
+/* ===== 记账 ===== */
+function getAccounts(){return JSON.parse(localStorage.getItem('enn_account_records')||'[]');}
+function setAccounts(a){localStorage.setItem('enn_account_records',JSON.stringify(a));}
+function setAccType(type){
+  accType=type;
+  const btns=document.querySelectorAll('#accTypeSwitch button');
+  btns[0].className=type==='expense'?'active expense':'';
+  btns[1].className=type==='income'?'active income':'';
+  renderCatGrid();
+}
+function renderCatGrid(){
+  const grid=document.getElementById('catGrid');
+  accCat='';
+  const cats=CATS[accType];
+  grid.innerHTML=cats.map((c,i)=>`<div class="cat-btn ${i===0?'active':''}" data-cat="${c.key}" onclick="selectCat(this,'${c.key}')"><span class="cat-icon">${c.icon}</span>${c.key}</div>`).join('');
+  accCat=cats[0].key;
+}
+function selectCat(el,key){
+  el.parentNode.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  accCat=key;
+}
+function updateAmtDisplay(){
+  const v=document.getElementById('amtDisplay').textContent.replace(/[^\d.]/g,'');
+  document.getElementById('amtDisplay').textContent=v||'0';
+}
+function addAccount(){
+  const amount=parseFloat(document.getElementById('amtDisplay').textContent)||0;
+  const date=document.getElementById('accDate').value;
+  const note=document.getElementById('accNote').value.trim();
+  if(amount<=0){showToast('请输入金额');return;}
+  if(!accCat){showToast('请选择分类');return;}
+  const records=getAccounts();
+  if(editingAccId){
+    const r=records.find(x=>x.id===editingAccId);
+    if(r){r.type=accType;r.amount=amount;r.cat=accCat;r.date=date;r.note=note;}
+    editingAccId=null;
+    document.getElementById('accSaveBtn').textContent='保存记账';
+    showToast('修改成功');
+  }else{
+    records.push({id:Date.now(),type:accType,amount,cat:accCat,date,note});
+    showToast('记账成功 ¥'+amount);
+  }
+  setAccounts(records);
+  // 重置
+  document.getElementById('amtDisplay').textContent='0';
+  document.getElementById('accNote').value='';
+  renderAccountSummary();renderAccountList();renderCatStat();updateHomeBalance();
+}
+function editAccount(id){
+  const r=getAccounts().find(x=>x.id===id);
+  if(!r)return;
+  setAccType(r.type);
+  setTimeout(()=>{
+    document.querySelectorAll('#catGrid .cat-btn').forEach(b=>{
+      if(b.dataset.cat===r.cat)b.click();
+    });
+  },50);
+  document.getElementById('amtDisplay').textContent=r.amount;
+  document.getElementById('accDate').value=r.date;
+  document.getElementById('accNote').value=r.note||'';
+  editingAccId=id;
+  document.getElementById('accSaveBtn').textContent='保存修改';
+  document.getElementById('accSaveBtn').scrollIntoView({behavior:'smooth'});
+  showToast('编辑中，修改后点保存');
+}
+function deleteAccount(id){
+  if(!confirm('确认删除这条记录？'))return;
+  let records=getAccounts();
+  records=records.filter(x=>x.id!==id);
+  setAccounts(records);
+  renderAccountSummary();renderAccountList();renderCatStat();updateHomeBalance();
+  showToast('已删除');
+}
+function switchAccountMonth(delta){
+  accMonth.setMonth(accMonth.getMonth()+delta);
+  renderAccountSummary();renderAccountList();renderCatStat();
+}
+function getMonthRecords(){
+  const records=getAccounts();
+  const y=accMonth.getFullYear(),m=accMonth.getMonth();
+  return records.filter(r=>{
+    const d=new Date(r.date);
+    return d.getFullYear()===y&&d.getMonth()===m;
+  });
+}
+function renderAccountSummary(){
+  const y=accMonth.getFullYear(),m=accMonth.getMonth()+1;
+  document.getElementById('accMonthTitle').textContent=y+'年'+m+'月';
+  const recs=getMonthRecords();
+  let income=0,expense=0;
+  recs.forEach(r=>{if(r.type==='income')income+=r.amount;else expense+=r.amount;});
+  document.getElementById('accIncome').textContent='¥'+income.toFixed(2);
+  document.getElementById('accExpense').textContent='¥'+expense.toFixed(2);
+  document.getElementById('accBalance').textContent='¥'+(income-expense).toFixed(2);
+  document.getElementById('accBalance').style.color=(income-expense)>=0?'var(--green)':'var(--red)';
+  updateHomeBalance();
+}
+function renderAccountList(){
+  const el=document.getElementById('accList');
+  const recs=getMonthRecords().sort((a,b)=>new Date(b.date)-new Date(a.date));
+  if(!recs.length){el.innerHTML='<div class="empty">本月暂无记录，快记一笔吧～</div>';return;}
+  const allCats={...Object.fromEntries(CATS.expense.map(c=>[c.key,c])),...Object.fromEntries(CATS.income.map(c=>[c.key,c]))};
+  el.innerHTML=recs.map(r=>{
+    const c=allCats[r.cat]||{icon:'💰'};
+    return `<div class="record-item">
+      <div class="record-icon">${c.icon}</div>
+      <div class="record-info">
+        <div class="record-cat">${r.cat}</div>
+        <div class="record-note">${r.note||'无备注'}</div>
+        <div class="record-date">${r.date}</div>
+      </div>
+      <div class="record-amount ${r.type}">${r.type==='expense'?'-':'+'}¥${r.amount.toFixed(2)}</div>
+      <div class="record-actions">
+        <button onclick="editAccount(${r.id})">✏️</button>
+        <button class="del-btn" onclick="deleteAccount(${r.id})">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function renderCatStat(){
+  const el=document.getElementById('catStat');
+  const recs=getMonthRecords().filter(r=>r.type==='expense');
+  if(!recs.length){el.innerHTML='<div class="empty">暂无支出数据</div>';return;}
+  const map={};
+  recs.forEach(r=>{map[r.cat]=(map[r.cat]||0)+r.amount;});
+  const total=Object.values(map).reduce((a,b)=>a+b,0);
+  const sorted=Object.entries(map).sort((a,b)=>b[1]-a[1]);
+  const allCats={...Object.fromEntries(CATS.expense.map(c=>[c.key,c]))};
+  el.innerHTML=sorted.map(([cat,amt])=>{
+    const c=allCats[cat]||{icon:'💰'};
+    const pct=(amt/total*100).toFixed(0);
+    return `<div style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
+        <span>${c.icon} ${cat}</span>
+        <span>¥${amt.toFixed(2)} <span style="color:var(--text-dim)">(${pct}%)</span></span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+}
+function updateHomeBalance(){
+  const now=new Date();
+  const y=now.getFullYear(),m=now.getMonth();
+  const recs=getAccounts().filter(r=>{
+    const d=new Date(r.date);
+    return d.getFullYear()===y&&d.getMonth()===m;
+  });
+  let income=0,expense=0;
+  recs.forEach(r=>{if(r.type==='income')income+=r.amount;else expense+=r.amount;});
+  const bal=income-expense;
+  const el=document.getElementById('monthBalance');
+  if(el){el.textContent='¥'+bal.toFixed(2);el.style.color=bal>=0?'var(--green)':'var(--red)';}
+  const sub=document.getElementById('monthBalanceSub');
+  if(sub)sub.textContent=`收入¥${income.toFixed(0)} - 支出¥${expense.toFixed(0)}`;
+}
+
+/* ===== 笔记 ===== */
+function getNotes(type){return JSON.parse(localStorage.getItem('enn_notes_'+type)||'[]');}
+function setNotes(type,n){localStorage.setItem('enn_notes_'+type,JSON.stringify(n));}
+function saveNote(type){
+  const inputId=type==='read'?'readNoteInput':type==='computer'?'compNoteInput':type==='tax'?'taxNoteInput':null;
+  if(!inputId)return;
+  const input=document.getElementById(inputId);
+  const text=input.value.trim();
+  if(!text){showToast('请输入内容');return;}
+  const notes=getNotes(type);
+  notes.unshift({id:Date.now(),text,time:new Date().toLocaleString('zh-CN')});
+  setNotes(type,notes);
+  input.value='';
+  loadNotes(type);
+  showToast('笔记已保存');
+}
+function loadNotes(type){
+  const elId=type==='read'?'readNotes':type==='computer'?'compNotes':type==='tax'?'taxNotes':null;
+  if(!elId)return;
+  const el=document.getElementById(elId);
+  if(!el)return;
+  const notes=getNotes(type);
+  if(!notes.length){el.innerHTML='<div class="empty">暂无笔记</div>';return;}
+  el.innerHTML=notes.map(n=>`<div class="note-item">
+    <div class="note-text">${escapeHtml(n.text)}</div>
+    <div class="note-meta"><span>${n.time}</span><button class="note-del" onclick="deleteNote('${type}',${n.id})">删除</button></div>
+  </div>`).join('');
+}
+function deleteNote(type,id){
+  let notes=getNotes(type);
+  notes=notes.filter(n=>n.id!==id);
+  setNotes(type,notes);
+  loadNotes(type);
+  showToast('已删除');
+}
+
+/* ===== 灵感库 ===== */
+const TOPICS=[
+  {n:1,title:'猫咪的一天Vlog',ideas:'记录猫咪从早到晚的生活：起床、吃饭、玩耍、发呆、睡觉',copy:'【猫咪的一天】从早睡到晚是什么体验？跟拍我家主子24小时📸',bgm:'轻快治愈系 / Lo-fi',points:'多机位+延时摄影+特写镜头'},
+  {n:2,title:'猫咪迷惑行为大赏',ideas:'收集猫咪各种奇怪行为：钻纸箱、推杯子、半夜跑酷、对空气打架',copy:'人类永远无法理解猫咪的迷惑行为🤔你家猫也这样吗？',bgm:'搞笑音效 / 卡点音乐',points:'多拍素材剪辑+慢动作回放'},
+  {n:3,title:'猫咪穿搭造型',ideas:'给猫咪穿不同衣服/配饰：围巾、帽子、汉服、毛衣',copy:'今日OOTD🐱橘橘的秋日穿搭已上线～',bgm:'时尚卡点 / Vlog风',points:'注意猫咪舒适度+多角度展示'},
+  {n:4,title:'猫咪美食测评',ideas:'给猫咪试吃不同零食/猫粮，记录反应',copy:'100块的猫粮vs10块的猫粮，猫咪选哪个？🍱',bgm:'轻松愉快',points:'表情特写+评分环节'},
+  {n:5,title:'猫咪知识科普',ideas:'科普猫咪冷知识：为什么怕水、胡须作用、呼噜声含义',copy:'99%的人不知道！猫咪的胡须居然有这个作用🤯',bgm:'知识科普BGM',points:'图文结合+专业准确'},
+  {n:6,title:'热门BGM猫咪二创',ideas:'用当下热门BGM配猫咪画面',copy:'当热门BGM遇上猫咪，这也太配了吧🎵',bgm:'当下抖音热门',points:'卡点+热门话题'},
+  {n:7,title:'猫咪ASMR',ideas:'录制猫咪吃东西、呼噜声、踩奶等声音',copy:'沉浸式猫咪ASMR🎧戴上耳机享受',bgm:'原声为主',points:'收音设备+安静环境'},
+  {n:8,title:'节日主题猫咪',ideas:'春节、中秋、万圣节等节日给猫咪拍主题照',copy:'猫咪的中秋节🌕月亮都被它萌化了',bgm:'节日主题音乐',points:'布景+道具+节日元素'},
+  {n:9,title:'Before/After对比',ideas:'流浪猫收养前后对比 / 猫咪洗澡前后',copy:'收养流浪猫30天变化，看哭了😭',bgm:'温情治愈',points:'同角度拍摄+时间跨度'},
+  {n:10,title:'猫咪与主人温馨日常',ideas:'记录和猫咪的温馨互动：依偎、握手、撒娇',copy:'每天最治愈的时刻，就是回家看到它💕',bgm:'温暖治愈系',points:'自然抓拍+真实情感'}
+];
+function renderTopics(){
+  const el=document.getElementById('topicList');
+  if(!el)return;
+  el.innerHTML=TOPICS.map(t=>`<div class="topic-item" id="topic-${t.n}">
+    <div class="topic-head" onclick="toggleTopic(${t.n})">
+      <div class="t-num">${t.n}</div>
+      <div class="t-title">${t.title}</div>
+      <span class="arrow" style="color:var(--text-dim)">▼</span>
+    </div>
+    <div class="topic-body">
+      <div class="topic-block"><h5>🎥 拍摄思路</h5><p>${t.ideas}</p></div>
+      <div class="topic-block"><h5>✍️ 文案参考</h5><p>${t.copy}</p></div>
+      <div class="topic-block"><h5>🎵 BGM推荐</h5><p>${t.bgm}</p></div>
+      <div class="topic-block"><h5>💡 拍摄要点</h5><p>${t.points}</p></div>
+    </div>
+  </div>`).join('');
+}
+function toggleTopic(n){
+  document.getElementById('topic-'+n).classList.toggle('open');
+}
+
+/* ===== 标题生成器 ===== */
+const TITLE_TEMPLATES=[
+  '震惊！{kw}居然{v}，网友直呼内行',
+  '关于{kw}的{n}个真相，第{n}个太离谱了',
+  '我家{kw}又{v}了！这次真的笑不活了😂',
+  '{kw}：你以为了解我？这{n}个冷知识颠覆认知',
+  '当{kw}遇到{kw2}，画面太美我不敢看',
+  '养{kw}{n}年总结，这{n}件事一定要知道',
+  '99%的人不知道，{kw}居然还能这样！',
+  '{kw}日常大揭秘！这才是真实的一面',
+  '看完这个{kw}视频，我破防了😭',
+  '全网最全{kw}攻略！建议收藏⭐',
+  '别再误解{kw}了！真相是...',
+  '{kw}届天花板？我家这位申请出战',
+  '震惊铲屎官！{kw}的{n}个迷惑行为',
+  '一口气看完{kw}成长史，太治愈了',
+  '{kw}版挑战来了！能撑到第{n}秒算你赢',
+  '关于{kw}，我想说{n}句大实话',
+  '这个{kw}视频我能看{n}遍不腻',
+  '{kw}：今天也是元气满满的一天！',
+  '不会吧不会吧，还有人不知道{kw}？',
+  '宝藏{kw}推荐！看完想养一只'
+];
+function generateTitle(){
+  const kw=document.getElementById('titleKeyword').value.trim()||'猫咪';
+  const verbs=['翻车了','上天了','成精了','社死了','摆烂了','内卷了','emo了'];
+  const kws=['橘猫','英短','布偶','狸花','美短','奶牛猫'];
+  const kw2=kws[Math.floor(Math.random()*kws.length)];
+  const v=verbs[Math.floor(Math.random()*verbs.length)];
+  const n=Math.floor(Math.random()*9)+1;
+  const filled=TITLE_TEMPLATES.map(t=>t.replace(/\{kw\}/g,kw).replace(/\{kw2\}/g,kw2).replace(/\{v\}/g,v).replace(/\{n\}/g,n));
+  // 随机取10个
+  const picked=filled.sort(()=>Math.random()-0.5).slice(0,10);
+  document.getElementById('titleList').innerHTML=picked.map(t=>`<div class="title-item" onclick="copyText(this.querySelector('.t-text').textContent)"><span class="t-text">${t}</span><span class="copy-tip">点击复制</span></div>`).join('');
+  showToast('已生成10个标题');
+}
+
+/* ===== 标签 ===== */
+const TAGS=[
+  {t:'#猫咪日常',c:'pink'},{t:'#吸猫',c:'pink'},{t:'#橘猫',c:'orange'},
+  {t:'#猫咪Vlog',c:'purple'},{t:'#萌宠',c:'pink'},{t:'#英短',c:'blue'},
+  {t:'#布偶猫',c:'cyan'},{t:'#铲屎官',c:'green'},{t:'#猫咪搞笑',c:'yellow'},
+  {t:'#宠物博主',c:'purple'},{t:'#猫咪穿搭',c:'pink'},{t:'#猫粮测评',c:'orange'},
+  {t:'#养猫攻略',c:'green'},{t:'#治愈系',c:'cyan'}
+];
+function renderTags(){
+  const el=document.getElementById('tagGrid');
+  if(!el)return;
+  el.innerHTML=TAGS.map(t=>`<span class="tag ${t.c}" onclick="copyText('${t.t}')">${t.t}</span>`).join('');
+}
+function copyAllTags(){
+  copyText(TAGS.map(t=>t.t).join(' '));
+}
+
+/* ===== 复制 ===== */
+function copyText(text){
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(text).then(()=>showToast('已复制')).catch(()=>fallbackCopy(text));
+  }else fallbackCopy(text);
+}
+function fallbackCopy(text){
+  const ta=document.createElement('textarea');
+  ta.value=text;ta.style.position='fixed';ta.style.opacity=0;
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');showToast('已复制');}catch(e){showToast('复制失败');}
+  document.body.removeChild(ta);
+}
+
+/* ===== 二创素材 ===== */
+const REMAKES=[
+  {n:1,title:'热门BGM+猫咪版',play:'找当下最火的BGM，用猫咪画面重新演绎',copy:'当XXBGM响起，猫咪版来了🎵',points:'卡点是灵魂+多素材拼接'},
+  {n:2,title:'影视片段猫咪配音',play:'截取经典影视片段，用猫咪画面替换+配音',copy:'《XXX》猫咪版，演技吊打小鲜肉🐱',points:'配音要到位+节奏同步'},
+  {n:3,title:'热门挑战猫咪版',play:'参与抖音热门挑战，用猫咪完成挑战',copy:'猫咪版XX挑战！能完成算我输🤣',points:'紧跟热点+创意改编'},
+  {n:4,title:'猫咪反应视频',play:'给猫咪看视频/听声音/闻味道，记录反应',copy:'给猫咪看鬼片，反应绝了😱',points:'真实反应+特写镜头'},
+  {n:5,title:'猫咪变装系列',play:'猫咪不同造型变装，配合转场',copy:'猫咪变装挑战！哪个造型最帅？✨',points:'转场流畅+造型多样'}
+];
+function renderRemakes(){
+  const el=document.getElementById('remakeList');
+  if(!el)return;
+  el.innerHTML=REMAKES.map(t=>`<div class="topic-item" id="remake-${t.n}">
+    <div class="topic-head" onclick="document.getElementById('remake-${t.n}').classList.toggle('open')">
+      <div class="t-num">${t.n}</div>
+      <div class="t-title">${t.title}</div>
+      <span class="arrow" style="color:var(--text-dim)">▼</span>
+    </div>
+    <div class="topic-body">
+      <div class="topic-block"><h5>🎮 玩法</h5><p>${t.play}</p></div>
+      <div class="topic-block"><h5>✍️ 文案参考</h5><p>${t.copy}</p></div>
+      <div class="topic-block"><h5>💡 要点</h5><p>${t.points}</p></div>
+    </div>
+  </div>`).join('');
+}
+
+/* ===== 文案模板 ===== */
+function renderTemplates(){
+  const xhs=`【标题】 OMG！这只猫也太可爱了吧😻
+
+姐妹们！！！今天必须给你们看看我家主子📸
+真的会被它萌晕过去～
+
+✨ 亮点1：超会摆pose
+✨ 亮点2：眼睛像宝石
+✨ 亮点3：性格超好
+
+📝 养猫tips：
+1️⃣ 定期驱虫
+2️⃣ 科学喂养
+3️⃣ 多陪伴互动
+
+#猫咪日常 #吸猫 #萌宠 #治愈系`;
+  const dy=`当所有人都说猫咪高冷的时候...
+我家这只却是个粘人精🥺
+
+每天早上6点准时踩奶叫醒服务
+吃饭要看着它才肯吃
+上厕所必须跟着...
+
+但是！看到它呼噜呼噜的样子
+一切都值了💕
+
+你家猫也这样吗？评论区告诉我👇
+#猫咪 #萌宠 #铲屎官`;
+  const e1=document.getElementById('xhsTpl');if(e1)e1.textContent=xhs;
+  const e2=document.getElementById('dyTpl');if(e2)e2.textContent=dy;
+}
+
+/* ===== 资讯 ===== */
+const NEWS=[
+  {cat:'电商税务',catColor:'pink',title:'2026年3月起全平台电商数据按月报送税务',desc:'淘宝、京东、拼多多、抖音等平台销售数据将自动比对，差异超10%触发预警。',url:'https://www.chinatax.gov.cn/'},
+  {cat:'电商税务',catColor:'pink',title:'私户收款被查！多名电商卖家补税罚款',desc:'通过个人微信/支付宝收款未入账的卖家面临补税+滞纳金+罚款。',url:'https://www.chinatax.gov.cn/'},
+  {cat:'税收优惠',catColor:'green',title:'小规模纳税人1%征收率优惠政策延续至2026年底',desc:'季度销售额≤30万免征增值税，超30万按1%征收，大幅降低税负。',url:'https://www.chinatax.gov.cn/'},
+  {cat:'税收优惠',catColor:'green',title:'小型微利企业所得税优惠新政解读',desc:'应纳税所得额≤300万，按5%计入应纳税所得额，税率20%。',url:'https://www.chinatax.gov.cn/'},
+  {cat:'实操干货',catColor:'blue',title:'季度申报全流程：从数据准备到提交',desc:'增值税→附加税→印花税→企税预缴→个税，7步搞定季度申报。',url:'https://www.chinatax.gov.cn/'},
+  {cat:'实操干货',catColor:'blue',title:'电商满减、买赠、刷单如何正确税务处理',desc:'满减按折扣后开票，买赠视同销售，刷单不可入账但需解释平台数据。',url:'https://www.chinatax.gov.cn/'},
+  {cat:'实操干货',catColor:'blue',title:'四流一致是什么？电商卖家必看',desc:'合同流、资金流、发票流、货物流必须一致，否则面临稽查风险。',url:'https://www.chinatax.gov.cn/'},
+  {cat:'考证备考',catColor:'yellow',title:'2026年计算机二级考试时间安排',desc:'3月、9月各一次，9月考试预计26日-28日，60分合格。',url:'https://ncre.neea.edu.cn/'},
+  {cat:'考证备考',catColor:'yellow',title:'初级会计师考试2026年报名时间',desc:'预计2025年12月-2026年1月报名，5月考试，两科一次通过。',url:'https://kzp.mof.gov.cn/'},
+  {cat:'电商税务',catColor:'pink',title:'抖音直播打赏收入税务处理详解',desc:'直播打赏属劳务报酬，平台代扣代缴个税，带货收入需申报增值税。',url:'https://www.chinatax.gov.cn/'}
+];
+function renderNews(){
+  const el=document.getElementById('newsList');
+  if(!el)return;
+  const list=newsCatFilter==='all'?NEWS:NEWS.filter(n=>n.cat===newsCatFilter);
+  if(!list.length){el.innerHTML='<div class="empty">暂无该类资讯</div>';return;}
+  const colorMap={pink:'#ec4899',green:'#4ade80',blue:'#60a5fa',yellow:'#fbbf24'};
+  el.innerHTML=list.map(n=>`<a class="news-item" href="${n.url}" target="_blank" rel="noopener">
+    <span class="news-cat" style="background:rgba(${hexToRgb(colorMap[n.catColor])},.2);color:${colorMap[n.catColor]}">${n.cat}</span>
+    <div class="news-title">${n.title}</div>
+    <div class="news-desc">${n.desc}</div>
+  </a>`).join('');
+}
+function hexToRgb(hex){
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  return r+','+g+','+b;
+}
+function filterNews(cat,el){
+  newsCatFilter=cat;
+  document.querySelectorAll('#newsFilter button').forEach(b=>{b.classList.remove('btn-primary');});
+  el.classList.add('btn-primary');
+  renderNews();
+}
+
+/* ===== AI ===== */
+const AI_KB=[
+  {keys:['小规模','免税','30万'],ans:'小规模纳税人政策（2026）：\n• 征收率3%，优惠期1%\n• 季度销售额≤30万免征增值税\n• 超过30万全额按1%征收\n• 申报期：1/4/7/10月（季度申报）\n• 附加税=增值税×（城建税7%+教育附加3%+地方教育附加2%）'},
+  {keys:['一般纳税人','500万','税率'],ans:'一般纳税人政策：\n• 税率：13%（货物）/ 9%（运输建筑）/ 6%（服务）\n• 红线：连续12个月销售额≥500万须转一般纳税人\n• 四流一致：合同流、资金流、发票流、货物流\n• 进项税额凭增值税专用发票抵扣'},
+  {keys:['vlookup','查找','匹配'],ans:'VLOOKUP函数用法：\n语法：=VLOOKUP(查找值, 查找范围, 返回列数, 精确匹配0/近似匹配1)\n示例：=VLOOKUP(A1, B:C, 2, 0)\n表示在B:C列查找A1的值，返回第2列，精确匹配。\n注意：查找值必须在查找范围第一列。'},
+  {keys:['if','条件','判断'],ans:'IF函数用法：\n语法：=IF(条件, 条件成立返回值, 条件不成立返回值)\n示例：=IF(A1>=60, "及格", "不及格")\n嵌套：=IF(A1>=90,"优",IF(A1>=80,"良",IF(A1>=60,"及格","不及格")))'},
+  {keys:['sumifs','多条件求和'],ans:'SUMIFS函数用法：\n语法：=SUMIFS(求和区域, 条件区域1, 条件1, 条件区域2, 条件2, ...)\n示例：=SUMIFS(B:B, A:A, "销售部", C:C, ">1000")\n表示对A列="销售部"且C列>1000的B列求和。'},
+  {keys:['电商','刷单','私户'],ans:'电商税务风险提示：\n• 刷单：虚假交易不可入账，但平台数据已报送，需合理解释差异\n• 私户收款：必须存入对公账户，否则面临补税+罚款\n• 满减：按折扣后金额开票\n• 买赠：赠品视同销售缴税\n• 退款：开红字发票冲减当期收入'},
+  {keys:['全盘账','整套账','流程'],ans:'全盘账流程：\n1. 建账：设置科目、期初余额\n2. 凭证：审核原始凭证→填制记账凭证\n3. 登账：日记账、明细账、总账\n4. 结账：月末结转损益\n5. 报表：资产负债表、利润表、现金流量表\n6. 申报：增值税、附加税、个税、企税\n7. 装订：凭证归档保存'},
+  {keys:['平台','监管','报送'],ans:'2026年3月起平台数据监管：\n• 全平台按月报送销售数据（淘宝/京东/拼多多/抖音/快手）\n• 税务系统自动比对平台数据 vs 申报数据\n• 差异>10%自动预警\n• 零申报但有平台流水将被稽查\n• 应对：确保平台流水全部入账申报'},
+  {keys:['季度','申报','流程'],ans:'季度申报流程：\n1. 数据准备：销售明细、进项发票、银行流水\n2. 增值税申报表（小规模适用表）\n3. 企业所得税预缴申报表\n4. 个税：工资薪金代扣代缴+经营所得\n5. 附加税（以增值税为基数）\n6. 印花税汇总申报\n7. 四流一致性检查后提交'},
+  {keys:['猫','拍摄','视频','创作'],ans:'猫咪内容创作技巧：\n📸 拍摄：\n• 多机位+特写+延时\n• 自然光最佳，避免闪光灯\n• 蹲下与猫咪平视\n✂️ 剪辑：\n• 卡点+慢动作+回放\n• 时长15-60秒为佳\n📝 文案：\n• 标题用数字+悬念\n• 第一秒抓眼球\n• 结尾引导互动'},
+  {keys:['标题','爆款'],ans:'爆款标题公式：\n1. 数字+悬念：99%的人不知道...\n2. 反差+冲突：当我以为...结果...\n3. 共鸣+痛点：每个铲屎官都懂\n4. 对比+测评：A vs B谁更强\n5. 情绪+治愈：看哭了/破防了\n建议到"灵感创作"页使用标题生成器！'},
+  {keys:['记账','预算','理财'],ans:'记账小贴士：\n• 每笔记一笔，养成习惯\n• 区分需要vs想要\n• 月末复盘各类占比\n• 建议储蓄率≥30%\n• 大额支出三思后行\n到"记账流水账"页可以记录每笔收支哦～'},
+  {keys:['word','排版','目录'],ans:'Word重点考点：\n• 样式：标题1/2/3绑定多级列表\n• 目录：引用→目录→自动生成（需先应用样式）\n• 邮件合并：邮件→开始合并→选择收件人→插入域\n• 分节符：布局→分隔符→下一页\n• 水印：设计→水印→自定义'},
+  {keys:['excel','函数','图表'],ans:'Excel高频考点：\n• 函数：IF/VLOOKUP/SUMIFS/COUNTIFS/MID/RANK.EQ\n• 数据透视表：插入→数据透视表\n• 条件格式：开始→条件格式\n• 图表：选中数据→插入图表\n• 排序筛选：数据→排序/筛选'},
+  {keys:['ppt','动画','母版'],ans:'PPT重点考点：\n• 母版：视图→幻灯片母版（统一修改）\n• 动画：进入/强调/退出/动作路径\n• 切换：切换→效果→自动换片\n• 超链接：插入→链接→本文档位置\n• 隐藏：右键→隐藏幻灯片'},
+  {keys:['健身','运动'],ans:'健身建议：\n• 每周3次，每次30-45分钟\n• 有氧+力量结合\n• 热身5分钟+主运动30分钟+拉伸5分钟\n• 坚持比强度重要\n到"健身记录"页打卡记录吧！'},
+  {keys:['阅读','读书'],ans:'阅读建议：\n• 每周3-4天，每次30-40分钟\n• 专业+兴趣搭配\n• 做笔记加深记忆\n• 输出（分享/写作）倒逼输入\n微信读书是好工具：weread.qq.com'}
+];
+function getAIReply(question){
+  const q=question.toLowerCase();
+  let best=null,bestScore=0;
+  AI_KB.forEach(item=>{
+    let score=0;
+    item.keys.forEach(k=>{if(q.includes(k.toLowerCase()))score++;});
+    if(score>bestScore){bestScore=score;best=item;}
+  });
+  if(best&&bestScore>0)return best.ans;
+  return '这个问题我还在学习中～可以试试问我：\n• 小规模纳税人免税政策\n• VLOOKUP怎么用\n• 电商刷单税务风险\n• 全盘账流程\n• 猫咪视频拍摄技巧\n• 记账理财建议';
+}
+function showAITool(pageName){
+  const titles={home:'首页AI助手',checkin:'打卡AI助手',account:'记账AI助手',read:'阅读AI助手',computer:'计算机AI助手',tax:'税务AI助手',inspire:'创作AI助手',fitness:'健身AI助手',news:'资讯AI助手',ai:'AI助手',settings:'设置AI助手'};
+  document.getElementById('aiModalTitle').textContent=titles[pageName]||'AI助手';
+  const quickMap={
+    account:['本月支出多少？','如何做预算？','记账有什么技巧？'],
+    tax:['小规模免税政策','电商刷单风险','季度申报流程'],
+    computer:['VLOOKUP怎么用','Word目录怎么做','PPT动画技巧'],
+    inspire:['猫咪拍摄技巧','爆款标题公式','文案怎么写'],
+    read:['阅读有什么建议','怎么做笔记'],
+    home:['记账理财建议','健身建议'],
+    checkin:['如何坚持打卡','养成习惯技巧'],
+    fitness:['健身建议','怎么坚持运动'],
+    news:['最新税务政策','电商监管动态'],
+    ai:['全盘账流程','Excel函数'],
+    settings:['数据怎么导出']
+  };
+  const quicks=quickMap[pageName]||['税务政策','Excel函数'];
+  document.getElementById('aiModalQuick').innerHTML=quicks.map(q=>`<button onclick="document.getElementById('aiModalInput').value='${q}';sendAIModal()">${q}</button>`).join('');
+  document.getElementById('aiModalMsgs').innerHTML='<div class="ai-msg bot">你好！我是'+(titles[pageName]||'AI助手')+'，有什么可以帮你？</div>';
+  document.getElementById('aiModal').classList.add('show');
+  document.getElementById('aiOverlay').classList.add('show');
+}
+function closeAITool(){
+  document.getElementById('aiModal').classList.remove('show');
+  document.getElementById('aiOverlay').classList.remove('show');
+}
+function sendAIModal(){
+  const input=document.getElementById('aiModalInput');
+  const text=input.value.trim();
+  if(!text)return;
+  const msgs=document.getElementById('aiModalMsgs');
+  msgs.innerHTML+=`<div class="ai-msg user">${escapeHtml(text)}</div>`;
+  input.value='';
+  msgs.innerHTML+=`<div class="ai-msg bot thinking" id="thinkingModal">🤔 思考中...</div>`;
+  msgs.scrollTop=msgs.scrollHeight;
+  setTimeout(()=>{
+    const t=document.getElementById('thinkingModal');
+    if(t)t.remove();
+    const reply=getAIReply(text);
+    msgs.innerHTML+=`<div class="ai-msg bot">${escapeHtml(reply)}</div>`;
+    msgs.scrollTop=msgs.scrollHeight;
+  },600+Math.random()*500);
+}
+function sendAIMessage(){
+  const input=document.getElementById('chatInput');
+  const text=input.value.trim();
+  if(!text)return;
+  const msgs=document.getElementById('chatMsgs');
+  msgs.innerHTML+=`<div class="ai-msg user">${escapeHtml(text)}</div>`;
+  input.value='';
+  msgs.innerHTML+=`<div class="ai-msg bot thinking" id="thinkingChat">🤔 思考中...</div>`;
+  msgs.scrollTop=msgs.scrollHeight;
+  setTimeout(()=>{
+    const t=document.getElementById('thinkingChat');
+    if(t)t.remove();
+    const reply=getAIReply(text);
+    msgs.innerHTML+=`<div class="ai-msg bot">${escapeHtml(reply)}</div>`;
+    msgs.scrollTop=msgs.scrollHeight;
+  },600+Math.random()*500);
+}
+function quickAsk(q){
+  document.getElementById('chatInput').value=q;
+  sendAIMessage();
+}
+
+/* ===== 设置 ===== */
+function exportData(){
+  const data={};
+  for(let i=0;i<localStorage.length;i++){
+    const k=localStorage.key(i);
+    if(k&&k.startsWith('enn_'))data[k]=localStorage.getItem(k);
+  }
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='enn_data_'+getTodayKey()+'.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('数据已导出');
+}
+function resetData(){
+  if(!confirm('确认重置所有数据？此操作不可恢复！'))return;
+  const keys=[];
+  for(let i=0;i<localStorage.length;i++){
+    const k=localStorage.key(i);
+    if(k&&k.startsWith('enn_'))keys.push(k);
+  }
+  keys.forEach(k=>localStorage.removeItem(k));
+  showToast('数据已重置');
+  setTimeout(()=>location.reload(),800);
+}
+
+/* ===== 工具 ===== */
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ===== PWA manifest ===== */
+function setupPWA(){
+  const manifest={
+    name:'恩恩个人工作台',
+    short_name:'恩恩工作台',
+    description:'个人效率PWA：打卡、记账、学习、创作',
+    start_url:'.',
+    display:'standalone',
+    background_color:'#0f172a',
+    theme_color:'#0f172a',
+    icons:[{
+      src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23ec4899'/%3E%3Ctext x='256' y='360' font-size='280' font-weight='bold' fill='white' text-anchor='middle' font-family='sans-serif'%3E恩%3C/text%3E%3C/svg%3E",
+      sizes:'512x512',
+      type:'image/svg+xml',
+      purpose:'any maskable'
+    }]
+  };
+  const blob=new Blob([JSON.stringify(manifest)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('link');
+  link.rel='manifest';
+  link.href=url;
+  document.head.appendChild(link);
+}
+
+/* ===== 初始化 ===== */
+function init(){
+  setupPWA();
+  document.getElementById('accDate').value=getTodayKey();
+  renderCatGrid();
+  renderAccountSummary();
+  renderAccountList();
+  renderCatStat();
+  renderHomeTodo();
+  updateCheckinUI();
+  renderWeekChart();
+  renderTopics();
+  renderTags();
+  renderRemakes();
+  renderTemplates();
+  renderNews();
+  loadNotes('read');loadNotes('computer');loadNotes('tax');
+  renderFitLog();
+  calcExamDays();
+  updateClock();
+  setInterval(updateClock,1000);
+  // 金额输入
+  document.getElementById('amtDisplay').addEventListener('click',()=>{
+    const v=prompt('请输入金额',document.getElementById('amtDisplay').textContent);
+    if(v!==null){const n=parseFloat(v)||0;document.getElementById('amtDisplay').textContent=n;}
+  });
+  // 读取按钮状态
+  const c=getCheckin();
+  const today=c[getTodayKey()]||{};
+  if(today.read){const b=document.getElementById('readCheckBtn');if(b){b.textContent='✓ 今日已阅读';b.style.background='var(--green)';}}
+  if(today.fitness){const b=document.getElementById('fitCheckBtn');if(b){b.textContent='✓ 今日已健身';b.style.background='var(--green)';}}
+  updateHomeBalance();
+}
+init();
+</script>
+</body>
+</html>
